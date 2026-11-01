@@ -6,3 +6,5 @@
 #list .thead,.app-upload-row{grid-template-columns:44px 280px 180px 110px 280px 110px 110px 110px 260px minmax(180px,1fr);min-width:1764px}.app-upload-row .app-package-name{justify-content:flex-start;overflow-wrap:anywhere;line-height:22px;color:#303133}
 
 #list .thead,.app-upload-row{grid-template-columns:44px 280px 180px 110px 280px 110px 110px 260px minmax(180px,1fr);min-width:1654px}
+
+#list .table{max-width:100%;position:relative;isolation:isolate}#list .thead>div:last-child,.app-upload-row>div:last-child{position:sticky;right:0;z-index:2;background:#fff;box-shadow:-6px 0 10px -5px #0002;border-left:1px solid #ebeef5;justify-content:flex-start;text-align:left}#list .thead>div:last-child{z-index:3}#list .app-upload-rows{min-width:1654px}@media(max-width:650px){body main{min-width:0}#list{min-width:0}}
