@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>APK 加固管理台 · 页面设计稿</title>
+  <style>
+    :root{font-family:"Microsoft YaHei UI","PingFang SC",Arial,sans-serif;color:#17213a;background:#f5f7fb;font-synthesis:none}
+    *{box-sizing:border-box}body{margin:0;min-width:1100px}button,input{font:inherit}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.45}
+    .app{display:flex;min-height:100vh}.sidebar{width:224px;flex:none;background:#111c35;color:#c4cce0;padding:27px 14px 20px;display:flex;flex-direction:column}
+    .brand{display:flex;align-items:center;gap:10px;color:white;font-size:17px;font-weight:700;padding:0 15px 30px}.brandmark{width:34px;height:34px;border-radius:10px;background:#4575f5;display:grid;place-items:center;font-size:18px;box-shadow:0 7px 18px #173a9c80}
+    .navlabel{font-size:11px;letter-spacing:2px;color:#73809e;padding:0 14px 12px}.navitem{height:42px;border-radius:9px;display:flex;align-items:center;gap:11px;padding:0 14px;font-size:13px;color:#d6dcee}.navitem.active{color:white;background:#2a3f6a;font-weight:600}.navicon{width:18px;text-align:center;font-size:17px}.sidebarbottom{margin-top:auto;border-top:1px solid #33425e;padding:18px 14px 0;font-size:11px;line-height:1.7;color:#8e9ab3}
+    .main{min-width:0;flex:1}.topbar{height:64px;background:white;border-bottom:1px solid #e8ecf3;display:flex;align-items:center;justify-content:space-between;padding:0 38px}.crumb{font-size:12px;color:#8993a6}.crumb b{color:#23314e;font-weight:600}.topright{display:flex;align-items:center;gap:19px;color:#6e7b93;font-size:12px}.avatar{height:29px;width:29px;border-radius:50%;display:grid;place-items:center;background:#e9efff;color:#3d62ce;font-weight:700}
+    .content{max-width:1510px;margin:auto;padding:34px 38px 60px}.pagehead{display:flex;justify-content:space-between;align-items:flex-start;gap:20px}.eyebrow{font-size:11px;color:#6479a7;letter-spacing:1.8px;font-weight:700;margin-bottom:8px}.pagehead h1{margin:0;font-size:26px;letter-spacing:-.5px;color:#14213d}.pagehead p{margin:9px 0 0;font-size:13px;color:#77839a}.primary,.secondary,.quiet,.danger{border:0;border-radius:8px;font-weight:600}.primary{background:#3768e8;color:white;box-shadow:0 5px 12px #3768e823}.primary:hover{background:#2556d8}.primary.big{height:40px;padding:0 18px;margin-top:10px}.secondary{background:white;color:#315bc5;border:1px solid #cbd8fb}.secondary:hover{background:#f0f5ff}.quiet{background:#f3f6fb;color:#42526f}.quiet:hover{background:#e9eef7}.danger{background:#fff2f0;color:#ba433b;border:1px solid #f1ceca}.danger:hover{background:#ffe8e5}
+    .overview{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-top:27px}.metric{background:white;border:1px solid #e8edf5;border-radius:12px;padding:18px 20px;box-shadow:0 3px 13px #14213d07}.metric .label{font-size:12px;color:#7a879b}.metric strong{display:block;font-size:25px;line-height:1.4;margin-top:7px;color:#1e2b45}.metric small{display:block;font-size:11px;color:#9ba5b6;margin-top:2px}.metric .accent{color:#3768e8}
+    .panel{margin-top:22px;background:white;border:1px solid #e8edf5;border-radius:12px;box-shadow:0 3px 13px #14213d07;overflow:hidden}.panelhead{padding:20px 22px 17px;display:flex;justify-content:space-between;align-items:center}.paneltitle{font-size:16px;font-weight:700}.panelsub{font-size:11px;color:#929cad;margin-top:5px}.toolbar{display:flex;gap:9px;align-items:center}.search{height:34px;width:244px;border:1px solid #dfe5ef;border-radius:7px;padding:0 11px 0 33px;background:#fff url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="%2395a0b3" stroke-width="2"%3E%3Ccircle cx="11" cy="11" r="7"/%3E%3Cpath d="m20 20-4-4"/%3E%3C/svg%3E') no-repeat 10px center;outline:none;font-size:12px}.search:focus{border-color:#7195f6;box-shadow:0 0 0 3px #e8efff}.filter{height:34px;padding:0 11px;background:white;border:1px solid #dfe5ef;border-radius:7px;color:#53617a;font-size:12px}
+    table{width:100%;border-collapse:collapse;table-layout:fixed}thead{background:#f8faff;border-top:1px solid #edf0f5;border-bottom:1px solid #edf0f5}th{text-align:left;font-size:11px;color:#7c889e;font-weight:600;height:40px;padding:0 16px}td{padding:16px;border-bottom:1px solid #f0f2f6;font-size:12px;color:#4d5c75;vertical-align:middle}tr:last-child td{border-bottom:0}tbody tr:hover{background:#fbfcff}.project{font-size:13px;font-weight:700;color:#23314b}.type{font-size:11px;color:#8996aa;margin-top:4px;font-family:Consolas,monospace}.muted{color:#9aa5b8}.badge{display:inline-flex;align-items:center;gap:6px;border-radius:20px;padding:5px 9px;font-size:11px;font-weight:600;white-space:nowrap}.badge:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}.badge.green{color:#2b9767;background:#e8f7ef}.badge.blue{color:#3a69cd;background:#ebf1ff}.badge.gray{color:#75839a;background:#f0f2f6}.badge.amber{color:#b68125;background:#fff6e5}.badge.red{color:#c55b55;background:#fff0ee}.actions{display:flex;gap:7px;white-space:nowrap}.actions button{height:29px;padding:0 9px;font-size:11px}.actions .download{background:#e8f7ef;border:1px solid #c6e8d5;border-radius:8px;color:#248357;font-weight:700}.actions .download:hover{background:#daf1e5}.source{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:270px}.source a{color:#4a70c9;text-decoration:none}.source a:hover{text-decoration:underline}.footerrow{height:49px;padding:0 22px;border-top:1px solid #edf0f5;display:flex;align-items:center;justify-content:space-between;font-size:11px;color:#95a0b2}
+    .note{margin-top:15px;padding:13px 17px;border:1px solid #e4ebf6;border-radius:9px;background:#f9fbff;color:#74829b;font-size:11px;line-height:1.7}.note b{color:#536887}
+    .overlay{position:fixed;inset:0;background:#101d37a3;display:none;align-items:center;justify-content:center;z-index:20}.overlay.open{display:flex}.modal{width:520px;background:white;border-radius:14px;box-shadow:0 24px 70px #0b183956;overflow:hidden}.modalheader{padding:22px 26px 17px;border-bottom:1px solid #edf0f5;display:flex;justify-content:space-between;align-items:flex-start}.modalheader h2{font-size:18px;margin:0;color:#1a2945}.modalheader p{font-size:12px;color:#8793a7;margin:7px 0 0;line-height:1.5}.close{background:none;border:0;color:#9ba6b7;font-size:23px;line-height:1}.modalbody{padding:23px 26px}.field{margin-bottom:19px}.field label{display:block;font-size:12px;font-weight:700;color:#3e4e67;margin-bottom:8px}.field label input{width:100%;height:39px;border:1px solid #dbe2ee;border-radius:7px;outline:none;padding:0 12px;font-size:12px;color:#2a3952}.field label em{font-style:normal;color:#d95e59}.field input{width:100%;height:39px;border:1px solid #dbe2ee;border-radius:7px;outline:none;padding:0 12px;font-size:12px;color:#2a3952}.field input:focus{border-color:#7195f6;box-shadow:0 0 0 3px #e8efff}.hint{font-size:11px;color:#96a1b2;line-height:1.5;margin-top:7px}.tabs{display:flex;gap:18px;border-bottom:1px solid #e9edf4;margin-bottom:14px}.tabs button{background:none;border:0;border-bottom:2px solid transparent;color:#8d99ad;font-size:12px;height:35px;padding:0 2px}.tabs button.active{color:#3768e8;border-color:#3768e8;font-weight:700}.uploadzone{height:96px;border:1px dashed #b9c9eb;border-radius:8px;display:grid;place-items:center;background:#f9fbff;text-align:center;color:#6b80a8;font-size:12px;cursor:pointer}.uploadzone small{color:#9aa7bc;font-size:11px}.modalfooter{border-top:1px solid #edf0f5;padding:16px 26px;display:flex;justify-content:flex-end;gap:9px}.modalfooter button{height:36px;padding:0 18px;font-size:12px}.callout{background:#f8faff;border:1px solid #e5ecfb;border-radius:8px;padding:12px 14px;color:#667994;font-size:11px;line-height:1.7}.callout.warning{background:#fff9ed;border-color:#fae9c1;color:#886e35}.download-panel{display:grid;grid-template-columns:1fr 154px;gap:20px;align-items:center}.share-project{font-size:13px;font-weight:700;color:#263754;margin-bottom:16px}.download-link-line{display:flex;gap:8px;align-items:stretch}.download-url{flex:1;min-width:0;overflow-wrap:anywhere;background:#f8faff;border:1px solid #e2eafa;border-radius:8px;padding:10px;color:#355ebd;font-size:11px;line-height:1.6}.copy-url{flex:none;align-self:flex-start;height:35px;padding:0 9px;font-size:11px}.qr-box{width:154px;padding:9px;border:1px solid #e4eaf2;border-radius:9px;text-align:center;background:white}.qr-box img{width:134px;height:134px;display:block}.download-help{margin-top:10px;color:#8794a7;font-size:11px;line-height:1.6}.toast{position:fixed;right:28px;bottom:26px;z-index:30;background:#1d2c49;color:white;padding:12px 17px;border-radius:8px;font-size:12px;box-shadow:0 8px 26px #14213d3d;display:none}.toast.show{display:block}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar"><div class="brand"><span class="brandmark">▣</span> APK 加固管理台</div><div class="navlabel">工作台</div><div class="navitem active"><span class="navicon">▦</span>项目管理</div><div class="sidebarbottom">客服与运维工作台</div></aside>
+    <main class="main"><header class="topbar"><div class="crumb">工作台　/　<b>项目管理</b></div><div class="topright"><span class="avatar">运</span><span>运维人员</span></div></header>
+      <div class="content"><div class="pagehead"><div><div class="eyebrow">PROJECT OPERATIONS</div><h1>APK 加固项目</h1><p>管理原包版本与加固任务。创建项目后不会自动开始加固。</p></div><button class="primary big" id="createBtn">＋　创建项目</button></div>
+        <section class="overview"><div class="metric"><span class="label">项目总数</span><strong id="totalCount">04</strong><small>当前管理范围</small></div><div class="metric"><span class="label">已启用项目</span><strong class="accent" id="activeCount">03</strong><small>可手动触发加固</small></div><div class="metric"><span class="label">加固进行中</span><strong id="runningCount">01</strong><small>本次任务继续执行</small></div><div class="metric"><span class="label">待处理异常</span><strong id="issueCount">01</strong><small>查看任务结果和原因</small></div></section>
+        <section class="panel"><div class="panelhead"><div><div class="paneltitle">项目列表</div><div class="panelsub">管理加固操作，查看最近一次成功产物的下载链接</div></div><div class="toolbar"><input class="search" id="search" placeholder="搜索项目名或英文 type" aria-label="搜索项目"><select class="filter" id="statusFilter" aria-label="筛选项目状态"><option value="all">全部状态</option><option value="active">已启用</option><option value="paused">已停止</option></select></div></div>
+          <table><colgroup><col style="width:15%"><col style="width:25%"><col style="width:10%"><col style="width:12%"><col style="width:10%"><col style="width:28%"></colgroup><thead><tr><th>项目</th><th>原包 A</th><th>项目状态</th><th>最近任务</th><th>最近操作</th><th>操作</th></tr></thead><tbody id="rows"></tbody></table><div class="footerrow"><span id="rowCount">共 4 个项目</span><span>点击操作按钮后，由接口处理实际流程</span></div></section>
+        <div class="note"><b>操作说明</b>　开始加固：触发该项目的加固接口。停止加固：停用后续任务及定时任务，正在执行的本次任务继续完成。版本升级：仅更新原包 A，不自动开始加固。下载链接：展示最近一次成功产物的地址和二维码。</div>
+      </div></main>
+  </div>
+  <div class="overlay" id="overlay"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modalheader"><div><h2 id="modalTitle"></h2><p id="modalSub"></p></div><button class="close" id="closeModal" aria-label="关闭">×</button></div><div class="modalbody" id="modalBody"></div><div class="modalfooter"><button class="quiet" id="cancelModal">取消</button><button class="primary" id="submitModal">确认</button></div></div></div>
+  <div class="toast" id="toast"></div>
+  <script>
+    // 页面交互仅用于评审设计；所有操作接口均未接入。
+    const projects=[
+      {name:'王妃直播',type:'wangfei',source:'https://download.example.com/wangfei-2.8.1.apk',enabled:true,task:'加固中',taskTone:'blue',updated:'今天 10:42',downloadUrl:null},
+      {name:'夜聊',type:'yeliao',source:'夜聊-v1.5.10.apk',enabled:true,task:'上传完成',taskTone:'green',updated:'昨天 18:25',downloadUrl:'https://download.example.com/yeliao/hardened.apk'},
+      {name:'茶语',type:'chayu',source:'https://download.example.com/chayu-3.2.0.apk',enabled:true,task:'加固失败',taskTone:'red',updated:'11-01 16:08',downloadUrl:null},
+      {name:'星河',type:'xinghe',source:'星河-v2.4.3.apk',enabled:false,task:'已停止',taskTone:'gray',updated:'10-29 09:30',downloadUrl:null}
+    ];
+    const $=s=>document.querySelector(s);let mode='',target=null,sourceMode='url',pickedFile=null;
+    function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+    function render(){
+      const q=$('#search').value.trim().toLowerCase(),f=$('#statusFilter').value;
+      const shown=projects.filter(p=>(p.name.toLowerCase().includes(q)||p.type.toLowerCase().includes(q))&&(f==='all'||(f==='active')===p.enabled));
+      $('#rows').innerHTML=shown.map(p=>`<tr><td><div class="project">${esc(p.name)}</div><div class="type">${esc(p.type)}</div></td><td><div class="source" title="${esc(p.source)}">${p.source.startsWith('http')?`<a href="#" onclick="return false">${esc(p.source)}</a>`:esc(p.source)}</div></td><td><span class="badge ${p.enabled?'green':'gray'}">${p.enabled?'已启用':'已停止'}</span></td><td><span class="badge ${p.taskTone}">${esc(p.task)}</span></td><td>${esc(p.updated)}</td><td><div class="actions"><button class="secondary" data-action="start" data-type="${p.type}" ${p.task==='加固中'?'disabled':''}>${p.enabled?'开始加固':'重新启用'}</button><button class="quiet" data-action="upgrade" data-type="${p.type}">版本升级</button><button class="danger" data-action="stop" data-type="${p.type}" ${!p.enabled?'disabled':''}>停止</button><button class="download" data-action="download" data-type="${p.type}" ${!p.downloadUrl?'disabled':''}>下载链接</button></div></td></tr>`).join('')||'<tr><td colspan="6" style="text-align:center;color:#98a4b7;padding:30px">没有找到符合条件的项目</td></tr>';
+      $('#rowCount').textContent=`共 ${shown.length} 个项目`;
+      $('#totalCount').textContent=String(projects.length).padStart(2,'0');
+      $('#activeCount').textContent=String(projects.filter(p=>p.enabled).length).padStart(2,'0');
+      $('#runningCount').textContent=String(projects.filter(p=>p.task==='加固中').length).padStart(2,'0');
+      $('#issueCount').textContent=String(projects.filter(p=>p.task==='加固失败').length).padStart(2,'0')
+    }
+    function sourceFields(){return `<div class="field"><label>原包 A <em>*</em></label><div class="tabs"><button type="button" class="${sourceMode==='url'?'active':''}" data-source="url">下载链接</button><button type="button" class="${sourceMode==='file'?'active':''}" data-source="file">上传 APK</button></div>${sourceMode==='url'?'<input id="sourceUrl" type="url" placeholder="https://example.com/app-release.apk"><div class="hint">填写可访问的 APK 下载地址</div>':'<label class="uploadzone" for="sourceFile"><span>点击选择 APK 文件<br><small>仅支持 .apk 文件</small></span></label><input id="sourceFile" type="file" accept=".apk,application/vnd.android.package-archive" hidden><div class="hint" id="fileHint">尚未选择文件</div>'}</div>`}
+    function openModal(m,p){
+      mode=m;target=p;sourceMode='url';pickedFile=null;$('#overlay').classList.add('open');
+      const title={create:'创建项目',start:p&&!p.enabled?'重新启用项目':'开始加固',stop:'停止加固',upgrade:'包版本升级',download:'加固包下载链接'}[m];
+      $('#modalTitle').textContent=title;
+      $('#modalSub').textContent={create:'填写项目信息并保存。创建后不会自动加固。',start:p&&!p.enabled?`确认重新启用「${p.name}」。`:`确认触发「${p?.name}」的加固接口。`,stop:`确认停用「${p?.name}」后续加固。`,upgrade:`替换「${p?.name}」的当前原包 A。`,download:`${p?.name}最近一次成功加固的下载地址`}[m];
+      $('#submitModal').textContent={create:'创建项目',start:p&&!p.enabled?'确认启用':'确认开始',stop:'确认停止',upgrade:'确认替换',download:'复制全部'}[m];
+      $('#cancelModal').textContent=m==='download'?'关闭':'取消';
+      $('#submitModal').className=m==='stop'?'danger':'primary';renderModalBody()
+    }
+    function renderModalBody(){
+      if(mode==='create')$('#modalBody').innerHTML=`<div class="field"><label>项目中文名 <em>*</em></label><input id="projectName" placeholder="例如：王妃直播"></div><div class="field"><label>英文 type <em>*</em></label><input id="projectType" placeholder="例如：wangfei" pattern="[a-z][a-z0-9_]*"><div class="hint">唯一标识，只能使用小写字母、数字和下划线，且以字母开头</div></div>${sourceFields()}<div class="callout">保存项目后状态为“已启用”；加固需另行点击“开始加固”。</div>`;
+      if(mode==='upgrade')$('#modalBody').innerHTML=`<div class="field"><label>当前原包</label><div style="font-size:12px;color:#65748e">${esc(target.source)}</div></div>${sourceFields()}<div class="callout">只替换原包 A，不触发加固；历史版本与产物保留在后台记录中。</div>`;
+      if(mode==='start')$('#modalBody').innerHTML=`<div class="callout"><b>${esc(target.name)}</b>　/　${esc(target.type)}<br>${target.enabled?'此按钮仅表达“开始加固”的操作意图，接口接入后负责执行与上传。':'此操作重新启用项目；之后可单独点击“开始加固”。'}</div>`;
+      if(mode==='stop')$('#modalBody').innerHTML=`<div class="callout warning">停用后不再触发新的加固，并关闭该项目的定时任务。<br>如果已有任务正在执行，本次任务会继续完成。</div>`;
+      if(mode==='download')$('#modalBody').innerHTML=`<div class="download-panel"><div><div class="share-project">项目：${esc(target.name)}</div><div class="field"><label>下载链接</label><div class="download-link-line"><div class="download-url" id="currentDownloadUrl">${esc(target.downloadUrl)}</div><button class="secondary copy-url" type="button" data-copy-url>复制链接</button></div></div><div class="download-help">“复制全部”保留可单独选取的文字，并附上二维码；请粘贴到支持富文本的应用。</div></div><div class="qr-box"><img id="downloadQr" src="sample-hardened-qr.png" alt="该下载链接的二维码"></div></div>`
+    }
+    function closeModal(){$('#overlay').classList.remove('open')}function toast(t){const n=$('#toast');n.textContent=t;n.classList.add('show');clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>n.classList.remove('show'),3000)}
+    async function copyAll(){
+      const qr=$('#downloadQr');if(!qr?.complete||!qr.naturalWidth)throw new Error('二维码尚未加载');
+      const qrCanvas=document.createElement('canvas');qrCanvas.width=qrCanvas.height=qr.naturalWidth;qrCanvas.getContext('2d').drawImage(qr,0,0);const qrData=qrCanvas.toDataURL('image/png');
+      const plain=`项目：${target.name}\n下载链接：${target.downloadUrl}`;
+      const html=`<div style="font:16px sans-serif;color:#1e2c46"><p>项目：<strong>${esc(target.name)}</strong></p><p>下载链接：<a href="${esc(target.downloadUrl)}">${esc(target.downloadUrl)}</a></p><p>二维码：</p><p><img src="${qrData}" alt="下载二维码" width="170" height="170"></p></div>`;
+      await navigator.clipboard.write([new ClipboardItem({'text/plain':new Blob([plain],{type:'text/plain'}),'text/html':new Blob([html],{type:'text/html'})})]);
+    }
+    $('#createBtn').onclick=()=>openModal('create',null);$('#closeModal').onclick=closeModal;$('#cancelModal').onclick=closeModal;$('#overlay').onclick=e=>{if(e.target.id==='overlay')closeModal()};document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});$('#search').oninput=render;$('#statusFilter').onchange=render;
+    $('#rows').onclick=e=>{const b=e.target.closest('[data-action]');if(!b||b.disabled)return;openModal(b.dataset.action,projects.find(p=>p.type===b.dataset.type))};$('#modalBody').onclick=async e=>{if(e.target.closest('[data-copy-url]')){try{await navigator.clipboard.writeText(target.downloadUrl);toast('下载链接已复制')}catch{toast('复制失败，请手动复制链接')}return}const b=e.target.closest('[data-source]');if(!b)return;const name=$('#projectName')?.value,type=$('#projectType')?.value,url=$('#sourceUrl')?.value;sourceMode=b.dataset.source;renderModalBody();if(name!==undefined)$('#projectName').value=name;if(type!==undefined)$('#projectType').value=type;if(url!==undefined&&sourceMode==='url')$('#sourceUrl').value=url};$('#modalBody').onchange=e=>{if(e.target.id==='sourceFile'){pickedFile=e.target.files?.[0]||null;$('#fileHint').textContent=pickedFile?pickedFile.name:'尚未选择文件'}};
+    $('#submitModal').onclick=async()=>{
+      if(mode==='download'){
+        try{await copyAll();toast('项目、下载链接和二维码已复制')}catch{toast('复制全部失败，请重试或单独复制链接')}
+        return
+      }
+      if(mode==='create'||mode==='upgrade'){
+        const source=sourceMode==='url'?$('#sourceUrl')?.value.trim():pickedFile?.name;
+        if(!source){toast('请填写下载链接或选择 APK 文件');return}
+        if(sourceMode==='url'&&!/^https?:\/\//i.test(source)){toast('请填写 http 或 https 下载链接');return}
+        if(sourceMode==='file'&&!/\.apk$/i.test(source)){toast('请选择 APK 文件');return}
+        if(mode==='create'){
+          const name=$('#projectName').value.trim(),type=$('#projectType').value.trim();
+          if(!name||!type){toast('请填写项目中文名和英文 type');return}
+          if(!/^[a-z][a-z0-9_]*$/.test(type)){toast('英文 type 格式不正确');return}
+          if(projects.some(p=>p.type===type)){toast('英文 type 已存在');return}
+          projects.unshift({name,type,source,enabled:true,task:'未加固',taskTone:'gray',updated:'刚刚',downloadUrl:null});toast('项目已创建，尚未开始加固')
+        }else{
+          target.source=source;target.task='待加固';target.taskTone='amber';target.updated='刚刚';toast('原包 A 已替换，尚未开始加固')
+        }
+      }else if(mode==='stop'){
+        target.enabled=false;target.updated='刚刚';if(target.task!=='加固中'){target.task='已停止';target.taskTone='gray'}toast('项目已停止；本次运行任务继续完成')
+      }else if(mode==='start'){
+        if(!target.enabled){target.enabled=true;target.task='待加固';target.taskTone='amber';toast('项目已重新启用')}
+        else{target.task='加固中';target.taskTone='blue';toast('已触发开始加固（设计演示）')}
+        target.updated='刚刚'
+      }
+      closeModal();render()
+    };render();
+  </script>
+</body>
+</html>
