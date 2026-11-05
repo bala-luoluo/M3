@@ -39,20 +39,22 @@ window.createAdminProjectManager = function(api) {
     return `<span class="pm-badge ${tone}">${esc(a.task)}</span>`;
   }
   function render(initial = {}) {
-    filters = {keyword:'', enabled:'all', merchant:'', ...initial};
+    filters = {keyword:'', enabled:'all', merchant:'', serviceStatus:'', ...initial};
     syncUploads();data().apps.forEach(normalize);
     $('content').innerHTML = `<div class="project-manager">
       <div class="pm-pagehead"><div><div class="pm-eyebrow">PROJECT OPERATIONS</div><h1>APK 加固项目</h1><p>管理原包版本与加固任务。创建项目后不会自动开始加固。</p></div><button class="pm-primary pm-big" id="pmCreate">＋　创建项目</button></div>
       <section class="pm-overview"><div class="pm-metric"><span>项目总数</span><strong id="pmTotal"></strong><small>当前管理范围</small></div><div class="pm-metric"><span>已启用项目</span><strong class="pm-accent" id="pmActive"></strong><small>加固操作仍需有效套餐</small></div><div class="pm-metric"><span>加固进行中</span><strong id="pmRunning"></strong><small>本次任务继续执行</small></div><div class="pm-metric"><span>待处理异常</span><strong id="pmIssues"></strong><small>查看任务结果和原因</small></div></section>
-      <section class="pm-panel"><div class="pm-panelhead"><div><strong>项目列表</strong><p>管理加固操作，查看最近一次成功产物的下载链接</p></div><div class="pm-toolbar"><input id="pmSearch" class="pm-search" placeholder="搜索项目名或英文 type" aria-label="搜索项目"><select id="pmMerchantFilter" aria-label="筛选所属商户">${merchantOptions()}</select><select id="pmStatusFilter" aria-label="筛选项目状态"><option value="all">全部状态</option><option value="active">已启用</option><option value="paused">已停止</option></select><button class="pm-quiet" id="pmReset">重置</button></div></div>
+      <section class="pm-panel"><div class="pm-panelhead"><div><strong>项目列表</strong><p>管理加固操作，查看最近一次成功产物的下载链接</p></div><div class="pm-toolbar"><input id="pmSearch" class="pm-search" placeholder="搜索项目名或英文 type" aria-label="搜索项目"><select id="pmMerchantFilter" aria-label="筛选所属商户">${merchantOptions()}</select><select id="pmStatusFilter" aria-label="筛选项目状态"><option value="all">全部状态</option><option value="active">已启用</option><option value="paused">已停止</option></select><select id="pmServiceFilter" aria-label="筛选服务状态"><option value="">全部服务状态</option>${['未开通','服务中','已过期','已暂停','状态待核验'].map(status=>`<option value="${status}">${status}</option>`).join('')}</select><button class="pm-quiet" id="pmReset">重置</button></div></div>
       <div class="pm-table-wrap"><table class="pm-table"><thead><tr><th>项目</th><th>所属商户</th><th>套餐内容</th><th>服务状态</th><th>原包 A</th><th>项目状态</th><th>最近任务</th><th>最近操作</th><th class="pm-sticky">操作</th></tr></thead><tbody id="pmRows"></tbody></table></div><div class="pm-footer"><span id="pmCount"></span><span>本地交互演示，未接入加固服务</span></div></section>
       <div class="pm-note"><b>操作说明</b>　未开通套餐服务的应用不可开始加固、重新启用或版本升级。开始加固：手动触发项目任务。停止：停用后续及定时任务，正在执行的本次任务继续完成。版本升级：仅更新原包 A，不自动开始加固。下载链接：展示最近一次成功产物的地址和二维码。</div></div>`;
     $('pmSearch').value=filters.keyword;
     $('pmMerchantFilter').value=filters.merchant;
     $('pmStatusFilter').value=filters.enabled;
+    $('pmServiceFilter').value=filters.serviceStatus;
     $('pmSearch').oninput=()=>{filters.keyword=$('pmSearch').value;draw()};
     $('pmMerchantFilter').onchange=()=>{filters.merchant=$('pmMerchantFilter').value;draw()};
     $('pmStatusFilter').onchange=()=>{filters.enabled=$('pmStatusFilter').value;draw()};
+    $('pmServiceFilter').onchange=()=>{filters.serviceStatus=$('pmServiceFilter').value;draw()};
     $('pmReset').onclick=()=>render();
     $('pmCreate').onclick=()=>open('create');
     $('pmRows').onclick=e=>{
@@ -65,7 +67,7 @@ window.createAdminProjectManager = function(api) {
   function draw() {
     const all=data().apps.map(normalize), q=filters.keyword.trim().toLowerCase();
     const scope=all.filter(a=>!filters.merchant||(filters.merchant==='unassigned'?!a.merchant:a.merchant===filters.merchant));
-    const shown=scope.filter(a=>(!q||(a.name+' '+a.project).toLowerCase().includes(q))&&(filters.enabled==='all'||(filters.enabled==='active')===a.enabled));
+    const shown=scope.filter(a=>(!q||(a.name+' '+a.project).toLowerCase().includes(q))&&(filters.enabled==='all'||(filters.enabled==='active')===a.enabled)&&(!filters.serviceStatus||entitlement(a).status===filters.serviceStatus));
     $('pmTotal').textContent=String(scope.length).padStart(2,'0');
     $('pmActive').textContent=String(scope.filter(a=>a.enabled).length).padStart(2,'0');
     $('pmRunning').textContent=String(scope.filter(a=>a.task==='加固中').length).padStart(2,'0');
