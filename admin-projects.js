@@ -5,6 +5,24 @@ window.createAdminProjectManager = function(api) {
   let filters = {}, mode = '', target = null, sourceMode = 'url', pickedFile = null;
   let draft = {}, sourceDraft = {url:'', file:null};
   const data = () => getData();
+  // Merchant services are application-scoped; never infer a purchase from balance or plan catalog.
+  function syncUploads() {
+    let uploads;try{uploads=JSON.parse(localStorage.getItem('apksafe-apps-v1'))}catch{return}
+    if(!Array.isArray(uploads))return;
+    for(const u of uploads){
+      let a=data().apps.find(a=>a.merchantAppId===u.id||a.id===u.id);
+      if(!a){a={id:u.id,merchantAppId:u.id,name:u.name,merchant:u.merchant||'',source:u.fileName||'',sourceMode:'file',enabled:false,task:'未加固',created:u.created};data().apps.push(a)}
+      a.service=u.service||null;a.servicePaused=!!u.paused||u.status==='暂停';
+    }
+  }
+  function entitlement(a) {
+    const s=a?.service;
+    if(!s)return {allowed:false,status:'未开通',reason:'商户尚未购买该应用的套餐服务',service:null};
+    const expiry=s.expires?new Date(s.expires.replace(' ','T')).getTime():Infinity;
+    const status=!Number.isFinite(expiry)&&s.expires?'状态待核验':expiry<=Date.now()?'已过期':a.servicePaused?'已暂停':'服务中';
+    return {allowed:status==='服务中',status,reason:status==='服务中'?'':'套餐服务'+status+'，无法操作',service:s};
+  }
+  function serviceCells(a){const e=entitlement(a),s=e.service;return `<td class="pm-plan">${s?`<b>${esc(s.name)}</b><div class="pm-hint">${esc(s.features||'套餐权益未记录')}</div><div class="pm-hint">有效期至：${esc(s.expires||'永久')}</div>`:'未购买套餐'}</td><td><span class="pm-badge ${e.allowed?'green':'gray'}">${e.status}</span>${!e.allowed?`<div class="pm-hint">${esc(e.reason)}</div>`:''}</td>`}
   function normalize(a) {
     a.project = a.project || 'legacy_' + a.id.toLowerCase();
     a.source = a.source ?? a.url ?? '';
@@ -22,13 +40,13 @@ window.createAdminProjectManager = function(api) {
   }
   function render(initial = {}) {
     filters = {keyword:'', enabled:'all', merchant:'', ...initial};
-    data().apps.forEach(normalize);
+    syncUploads();data().apps.forEach(normalize);
     $('content').innerHTML = `<div class="project-manager">
       <div class="pm-pagehead"><div><div class="pm-eyebrow">PROJECT OPERATIONS</div><h1>APK 加固项目</h1><p>管理原包版本与加固任务。创建项目后不会自动开始加固。</p></div><button class="pm-primary pm-big" id="pmCreate">＋　创建项目</button></div>
-      <section class="pm-overview"><div class="pm-metric"><span>项目总数</span><strong id="pmTotal"></strong><small>当前管理范围</small></div><div class="pm-metric"><span>已启用项目</span><strong class="pm-accent" id="pmActive"></strong><small>可手动触发加固</small></div><div class="pm-metric"><span>加固进行中</span><strong id="pmRunning"></strong><small>本次任务继续执行</small></div><div class="pm-metric"><span>待处理异常</span><strong id="pmIssues"></strong><small>查看任务结果和原因</small></div></section>
+      <section class="pm-overview"><div class="pm-metric"><span>项目总数</span><strong id="pmTotal"></strong><small>当前管理范围</small></div><div class="pm-metric"><span>已启用项目</span><strong class="pm-accent" id="pmActive"></strong><small>加固操作仍需有效套餐</small></div><div class="pm-metric"><span>加固进行中</span><strong id="pmRunning"></strong><small>本次任务继续执行</small></div><div class="pm-metric"><span>待处理异常</span><strong id="pmIssues"></strong><small>查看任务结果和原因</small></div></section>
       <section class="pm-panel"><div class="pm-panelhead"><div><strong>项目列表</strong><p>管理加固操作，查看最近一次成功产物的下载链接</p></div><div class="pm-toolbar"><input id="pmSearch" class="pm-search" placeholder="搜索项目名或英文 type" aria-label="搜索项目"><select id="pmMerchantFilter" aria-label="筛选所属商户">${merchantOptions()}</select><select id="pmStatusFilter" aria-label="筛选项目状态"><option value="all">全部状态</option><option value="active">已启用</option><option value="paused">已停止</option></select><button class="pm-quiet" id="pmReset">重置</button></div></div>
-      <div class="pm-table-wrap"><table class="pm-table"><thead><tr><th>项目</th><th>所属商户</th><th>原包 A</th><th>项目状态</th><th>最近任务</th><th>最近操作</th><th class="pm-sticky">操作</th></tr></thead><tbody id="pmRows"></tbody></table></div><div class="pm-footer"><span id="pmCount"></span><span>本地交互演示，未接入加固服务</span></div></section>
-      <div class="pm-note"><b>操作说明</b>　开始加固：手动触发项目任务。停止：停用后续及定时任务，正在执行的本次任务继续完成。版本升级：仅更新原包 A，不自动开始加固。下载链接：展示最近一次成功产物的地址和二维码。</div></div>`;
+      <div class="pm-table-wrap"><table class="pm-table"><thead><tr><th>项目</th><th>所属商户</th><th>套餐内容</th><th>服务状态</th><th>原包 A</th><th>项目状态</th><th>最近任务</th><th>最近操作</th><th class="pm-sticky">操作</th></tr></thead><tbody id="pmRows"></tbody></table></div><div class="pm-footer"><span id="pmCount"></span><span>本地交互演示，未接入加固服务</span></div></section>
+      <div class="pm-note"><b>操作说明</b>　未开通套餐服务的应用不可开始加固、重新启用或版本升级。开始加固：手动触发项目任务。停止：停用后续及定时任务，正在执行的本次任务继续完成。版本升级：仅更新原包 A，不自动开始加固。下载链接：展示最近一次成功产物的地址和二维码。</div></div>`;
     $('pmSearch').value=filters.keyword;
     $('pmMerchantFilter').value=filters.merchant;
     $('pmStatusFilter').value=filters.enabled;
@@ -52,13 +70,14 @@ window.createAdminProjectManager = function(api) {
     $('pmActive').textContent=String(scope.filter(a=>a.enabled).length).padStart(2,'0');
     $('pmRunning').textContent=String(scope.filter(a=>a.task==='加固中').length).padStart(2,'0');
     $('pmIssues').textContent=String(scope.filter(a=>a.task==='加固失败').length).padStart(2,'0');
-    $('pmRows').innerHTML=shown.map(a=>`<tr><td><div class="pm-project">${esc(a.name)}</div><div class="pm-type">${esc(a.project)}</div></td><td>${mcell(a.merchant)}</td><td><div class="pm-source" title="${esc(a.source)}">${esc(a.source||'未设置')}</div></td><td><span class="pm-badge ${a.enabled?'green':'gray'}">${a.enabled?'已启用':'已停止'}</span></td><td>${taskBadge(a)}</td><td>${esc(a.updated)}</td><td class="pm-sticky"><div class="pm-row-actions"><button class="pm-secondary" data-project-action="start" data-id="${esc(a.id)}" ${a.task==='加固中'?'disabled':''}>${a.enabled?'开始加固':'重新启用'}</button><button class="pm-quiet" data-project-action="upgrade" data-id="${esc(a.id)}">版本升级</button><button class="pm-danger" data-project-action="stop" data-id="${esc(a.id)}" ${!a.enabled?'disabled':''}>停止</button><button class="pm-download" data-project-action="download" data-id="${esc(a.id)}" ${!a.downloadUrl?'disabled':''}>下载链接</button><button class="pm-associate" data-project-action="merchant" data-id="${esc(a.id)}">关联商户</button></div></td></tr>`).join('')||'<tr><td colspan="7" class="pm-empty">没有找到符合条件的项目</td></tr>';
+    $('pmRows').innerHTML=shown.map(a=>`<tr><td><div class="pm-project">${esc(a.name)}</div><div class="pm-type">${esc(a.project)}</div></td><td>${mcell(a.merchant)}</td>${serviceCells(a)}<td><div class="pm-source" title="${esc(a.source)}">${esc(a.source||'未设置')}</div></td><td><span class="pm-badge ${a.enabled?'green':'gray'}">${a.enabled?'已启用':'已停止'}</span></td><td>${taskBadge(a)}</td><td>${esc(a.updated)}</td><td class="pm-sticky"><div class="pm-row-actions"><button class="pm-secondary" data-project-action="start" data-id="${esc(a.id)}" ${a.task==='加固中'||!entitlement(a).allowed?'disabled':''} title="${esc(entitlement(a).reason)}">${a.enabled?'开始加固':'重新启用'}</button><button class="pm-quiet" data-project-action="upgrade" data-id="${esc(a.id)}" ${!entitlement(a).allowed?'disabled':''} title="${esc(entitlement(a).reason)}">版本升级</button><button class="pm-danger" data-project-action="stop" data-id="${esc(a.id)}" ${!a.enabled?'disabled':''}>停止</button><button class="pm-download" data-project-action="download" data-id="${esc(a.id)}" ${!a.downloadUrl?'disabled':''}>下载链接</button><button class="pm-associate" data-project-action="merchant" data-id="${esc(a.id)}">关联商户</button></div></td></tr>`).join('')||'<tr><td colspan="9" class="pm-empty">没有找到符合条件的项目</td></tr>';
     $('pmCount').textContent=`共 ${shown.length} 个项目`;
   }
   function sourceFields() {
     return `<div class="pm-field"><label>原包 A <em>*</em></label><div class="pm-source-tabs"><button type="button" data-pm-source="url" class="${sourceMode==='url'?'active':''}">下载链接</button><button type="button" data-pm-source="file" class="${sourceMode==='file'?'active':''}">上传 APK</button></div>${sourceMode==='url'?`<input id="pmSourceUrl" type="url" value="${esc(sourceDraft.url)}" placeholder="https://example.com/app-release.apk"><div class="pm-hint">填写可访问的 APK 下载地址</div>`:`<label class="pm-upload" for="pmSourceFile">点击选择 APK 文件<br><small>仅支持 .apk 文件</small></label><input id="pmSourceFile" type="file" accept=".apk,application/vnd.android.package-archive" hidden><div class="pm-hint" id="pmFileHint">${esc(sourceDraft.file?.name||'尚未选择文件')}</div>`}</div>`;
   }
   function open(action,a=null) {
+    syncUploads();if(['start','upgrade'].includes(action)&&!entitlement(a).allowed){toast(entitlement(a).reason);return}
     mode=action;target=a;sourceMode='url';pickedFile=null;draft={name:'',type:'',merchant:filters.merchant==='unassigned'?'':filters.merchant};sourceDraft={url:'',file:null};
     const titles={create:'创建项目',upgrade:'包版本升级',stop:'停止加固',start:a&&!a.enabled?'重新启用项目':'开始加固',download:'加固包下载链接',merchant:'关联所属商户'};
     if(a)normalize(a);
@@ -69,7 +88,7 @@ window.createAdminProjectManager = function(api) {
   function renderDialog() {
     const summary=target?`<p class="pm-dialog-sub">${esc(target.name)} / ${esc(target.project)}</p>`:'';
     let body='';
-    if(mode==='create')body=`<p class="pm-dialog-sub">填写项目信息并保存。创建后不会自动加固。</p><div class="pm-field"><label for="pmProjectMerchant">所属商户 <em>*</em></label><select id="pmProjectMerchant">${merchantOptions(draft.merchant,false,true)}</select></div><div class="pm-field"><label for="pmProjectName">项目中文名 <em>*</em></label><input id="pmProjectName" maxlength="120" value="${esc(draft.name)}" placeholder="例如：王妃直播"></div><div class="pm-field"><label for="pmProjectType">英文 type <em>*</em></label><input id="pmProjectType" maxlength="64" value="${esc(draft.type)}" placeholder="例如：wangfei"><div class="pm-hint">唯一标识，只能使用小写字母、数字和下划线，且以字母开头</div></div>${sourceFields()}<p class="pm-explanation">保存后项目为“已启用”；需另行点击“开始加固”。</p>`;
+    if(mode==='create')body=`<p class="pm-dialog-sub">填写项目信息并保存。创建后不会自动加固。</p><div class="pm-field"><label for="pmProjectMerchant">所属商户 <em>*</em></label><select id="pmProjectMerchant">${merchantOptions(draft.merchant,false,true)}</select></div><div class="pm-field"><label for="pmProjectName">项目中文名 <em>*</em></label><input id="pmProjectName" maxlength="120" value="${esc(draft.name)}" placeholder="例如：王妃直播"></div><div class="pm-field"><label for="pmProjectType">英文 type <em>*</em></label><input id="pmProjectType" maxlength="64" value="${esc(draft.type)}" placeholder="例如：wangfei"><div class="pm-hint">唯一标识，只能使用小写字母、数字和下划线，且以字母开头</div></div>${sourceFields()}<p class="pm-explanation">保存后项目为“已停止”；商户为该应用开通套餐服务后，才可启用并开始加固。</p>`;
     if(mode==='upgrade')body=`${summary}<div class="pm-field"><label>当前原包</label><div class="pm-current-source">${esc(target.source||'未设置')}</div></div>${sourceFields()}<p class="pm-explanation">只替换原包 A，不触发加固；保留历史版本及最近一次成功产物。</p>`;
     if(mode==='start')body=`${summary}<p class="pm-explanation">${target.enabled?'确认使用当前原包开始加固？实际执行与上传待接口接入。':'此操作仅重新启用项目，之后可单独点击“开始加固”。'}</p>`;
     if(mode==='stop')body=`${summary}<p class="pm-explanation warning">停止后不再触发新的加固，并关闭项目定时任务。若已有任务正在执行，本次任务继续完成。</p>`;
@@ -93,6 +112,7 @@ window.createAdminProjectManager = function(api) {
     return m&&(m.status==='正常'||m.id===existing);
   }
   async function submit() {
+    syncUploads();if(['start','upgrade'].includes(mode)&&!entitlement(target).allowed){error(entitlement(target).reason);return}
     let message='';
     if(mode==='download'){
       try{
@@ -115,7 +135,7 @@ window.createAdminProjectManager = function(api) {
         if(!/^[a-z][a-z0-9_]{0,63}$/.test(project)){error('英文 type 格式不正确');return}
         if(data().apps.some(a=>a.project===project)){error('英文 type 已存在');return}
         if(!allowedMerchant(merchant)){error('请选择正常状态的所属商户');return}
-        data().apps.unshift({id:'A'+Date.now(),name,project,merchant,source,sourceMode,url:sourceMode==='url'?source:'',enabled:true,task:'未加固',status:'未加固',created:time(),updated:time(),downloadUrl:null,versions:[]});
+        data().apps.unshift({id:'A'+Date.now(),name,project,merchant,source,sourceMode,url:sourceMode==='url'?source:'',enabled:false,task:'未加固',status:'未加固',created:time(),updated:time(),downloadUrl:null,versions:[]});
         message='项目已创建，尚未开始加固';
       }else{
         target.versions.push({source:target.source,sourceMode:target.sourceMode,downloadUrl:target.downloadUrl,changed:time()});
@@ -143,5 +163,6 @@ window.createAdminProjectManager = function(api) {
     try{save()}catch{error('本地保存失败，请检查存储空间后重试');return}
     close();draw();toast(message);
   }
+  window.addEventListener('storage',e=>{if(e.key==='apksafe-apps-v1'&&$('pmRows')){syncUploads();draw()}});
   return {render,associate:id=>open('merchant',data().apps.find(a=>a.id===id))};
 };
