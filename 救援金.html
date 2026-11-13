@@ -1,0 +1,826 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>七夕银河宝箱活动配置原型</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --panel: #fff;
+      --line: #e5e7eb;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --brand: #1890ff;
+      --soft: #eef6ff;
+      --danger: #f05a3c;
+      --pink: #e86fb4;
+      --purple: #7c4dff;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: 208px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      background: #26384c;
+      color: #d8e1ec;
+      padding: 18px 0;
+    }
+
+    .logo {
+      padding: 0 22px 18px;
+      color: #fff;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .nav-title {
+      padding: 14px 22px 8px;
+      color: #9fb2c8;
+      font-size: 12px;
+    }
+
+    .nav-item {
+      padding: 12px 22px;
+      color: #d8e1ec;
+    }
+
+    .nav-item.active {
+      background: #1d2c3d;
+      color: #58b7ff;
+      border-left: 3px solid #58b7ff;
+      padding-left: 19px;
+    }
+
+    .main {
+      min-width: 0;
+      padding: 22px;
+    }
+
+    .page-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 650;
+    }
+
+    .summary {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: #fff;
+      border: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .layout {
+      display: block;
+    }
+
+    .section {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      margin-bottom: 14px;
+      overflow: hidden;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line);
+      background: #fbfcfd;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 650;
+    }
+
+    .note {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px 22px;
+      padding: 16px;
+    }
+
+    .field {
+      display: grid;
+      grid-template-columns: 116px minmax(0, 1fr);
+      align-items: center;
+      gap: 10px;
+    }
+
+    .field.long-label {
+      grid-template-columns: 168px minmax(0, 1fr);
+    }
+
+    .field.full { grid-column: 1 / -1; }
+
+    label {
+      color: var(--muted);
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .required::before {
+      content: "* ";
+      color: var(--danger);
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      min-height: 36px;
+      border: 1px solid #d8dee8;
+      border-radius: 4px;
+      background: #fff;
+      color: var(--text);
+      padding: 8px 10px;
+      font: inherit;
+    }
+
+    textarea {
+      min-height: 74px;
+      resize: vertical;
+    }
+
+    .inline {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .inline input[type="number"] {
+      max-width: 160px;
+    }
+
+    .switches {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .switches label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text);
+      text-align: left;
+    }
+
+    .switches input {
+      width: auto;
+      min-height: auto;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      padding: 0 16px 16px;
+    }
+
+    table {
+      width: 100%;
+      min-width: 760px;
+      border-collapse: collapse;
+    }
+
+    th {
+      background: #f5f6f8;
+      color: var(--muted);
+      font-weight: 650;
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: middle;
+    }
+
+    .num { text-align: right; }
+    .table-input, .table-select { min-height: 34px; padding: 6px 8px; }
+    .table-input.num { text-align: right; }
+
+    .btn {
+      border: 1px solid #cfd9e5;
+      background: #fff;
+      color: var(--text);
+      border-radius: 4px;
+      padding: 8px 14px;
+      cursor: pointer;
+      font: inherit;
+    }
+
+    .btn.primary {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #fff;
+    }
+
+    .btn.soft {
+      background: var(--soft);
+      border-color: #cfe5ff;
+      color: #1b78c7;
+    }
+
+    .btn.danger {
+      color: var(--danger);
+      border-color: #f5b7a8;
+      background: #fff6f3;
+      padding: 6px 10px;
+    }
+
+    .actions {
+      position: sticky;
+      bottom: 0;
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      padding: 14px 16px;
+      border-top: 1px solid var(--line);
+      background: rgba(255,255,255,.94);
+      backdrop-filter: blur(8px);
+    }
+
+    @media (max-width: 760px) {
+      .app { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .main { padding: 12px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .field { grid-template-columns: 1fr; }
+      label { text-align: left; }
+    }
+    [hidden] { display: none !important; }
+    #rescue-settings table { min-width: 720px; }
+    #rescue-tiers input { width: 100%; min-width: 120px; }
+    #rescue-tiers td:first-child { white-space: nowrap; }
+    #save-status { margin-right: 12px; color: #167647; }
+
+    .filter-bar { display:flex; flex-wrap:wrap; gap:12px; align-items:center; padding:18px; }
+    .filter-bar label { display:flex; gap:8px; align-items:center; text-align:left; }
+    .filter-bar input,.filter-bar select { width:auto; max-width:220px; }
+    .nav-item[role=button] { cursor:pointer; }
+    dialog { border:1px solid #d9dfe6; border-radius:6px; padding:0; color:var(--text); box-shadow:0 12px 48px #0003; max-height:92vh; }
+    dialog::backdrop { background:#0007; }
+    #data-dialog { width: min(1600px,96vw); max-width:96vw; }
+    #record-dialog { width:600px; max-width:94vw; }
+    .dialog-head { display:flex; justify-content:space-between; align-items:center; padding:18px 20px; border-bottom:1px solid var(--line); }
+    .dialog-head h2 { font-size:20px; }
+    .close-dialog { border:0; background:none; color:#777; font-size:26px; cursor:pointer; }
+    .tabs { display:flex; gap:24px; padding:0 20px; border-bottom:1px solid var(--line); }
+    .tabs button { border:0; background:white; padding:16px 4px; font:inherit; cursor:pointer; border-bottom:2px solid transparent; }
+    .tabs button.active { color:var(--brand); border-bottom-color:var(--brand); }
+    .data-tools { padding:0 20px 16px; display:flex; gap:10px; align-items:center; }
+    .data-table { padding:0 20px; max-height:48vh; overflow:auto; }
+    .data-table table { min-width:1250px; font-size:13px; }
+    .data-table td,.data-table th { white-space:nowrap; }
+    .data-table td { padding:14px 10px; }
+    .data-table th { padding:12px 10px; }
+    .data-table .btn { padding:6px 10px; font-size:13px; }
+    .record-body { padding:16px; }
+    .record-body .field { margin-bottom:20px; }
+    .record-body table { width:100%; }
+    .record-body td { padding:8px; border:1px solid var(--line); }
+    .dialog-foot { padding:14px 20px; background:#eef3f8; display:flex; gap:8px; justify-content:flex-end; align-items:center; }
+    .feedback { padding:0 20px 12px; color:#167647; min-height:24px; }
+    .status-failed { color:#c53929; } .status-passed { color:#16814c; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="logo">运营管理</div>
+      <div class="nav-title">营销管理</div>
+      <div class="nav-item active" id="nav-list" role="button" tabindex="0">活动列表</div>
+      <div class="nav-item" id="nav-config" role="button" tabindex="0">添加活动</div>
+      <div class="nav-title">会员运营</div>
+      <div class="nav-item">会员标签</div>
+      <div class="nav-item">消息模板</div>
+      <div class="nav-title">数据中心</div>
+      <div class="nav-item">活动报表</div>
+    </aside>
+
+    <main class="main">
+      <div id="activity-list">
+        <div class="page-head"><h2>活动管理</h2></div>
+        <section class="section"><div class="filter-bar"><label>日期 <input type="date" value="2026-11-13"></label><span>至</span><input type="date" value="2026-11-13"><label>活动标题 <input id="list-search" placeholder="请输入活动标题"></label><label>活动类型 <select id="list-type"><option value="">全部</option><option>救援金</option><option>七夕银河宝箱</option></select></label><button class="btn primary" id="list-find">搜索</button><button class="btn" id="list-reset">重置</button></div></section>
+        <button class="btn soft" id="new-activity">＋ 添加活动</button>
+        <section class="section" style="margin-top:14px"><div class="table-wrap"><table><thead><tr><th>活动ID</th><th>标题</th><th>说明</th><th>活动类型</th><th>归属</th><th>开始时间</th><th>操作</th></tr></thead><tbody id="activity-list-body"></tbody></table></div></section>
+      </div>
+      <div id="activity-config" hidden>
+      <div class="page-head">
+        <h1>添加活动 - 七夕银河宝箱</h1>
+        <div class="summary">
+          <span class="pill">活动类型：8月七夕银河宝箱</span>
+          <span class="pill">7天签到</span>
+          <span class="pill">浪漫值系统</span>
+          <span class="pill">神秘大奖开奖动画</span>
+        </div>
+      </div>
+
+      <div class="layout">
+        <div>
+          <section class="section">
+            <div class="section-head">
+              <h2>基础设置</h2>
+              <span class="note">新增活动类型，替换夏日冰爽神秘大奖</span>
+            </div>
+            <div class="form-grid">
+              <div class="field">
+                <label class="required" for="activity-id">活动ID</label>
+                <input id="activity-id" value="QIXI202608">
+              </div>
+              <div class="field">
+                <label class="required" for="activity-type">活动类型</label>
+                <select id="activity-type">
+                  <option selected>救援金</option>
+                  <option>8月七夕银河宝箱</option>
+                  <option>现金池抽奖</option>
+                  <option>充值活动</option>
+                  <option>签到活动</option>
+                </select>
+              </div>
+              <div class="field">
+                <label class="required" for="title">活动标题</label>
+                <input id="title" value="七夕浪漫神秘大奖">
+              </div>
+              <div class="field full">
+                <label class="required" for="desc">活动说明</label>
+                <input id="desc" value="连续签到积累浪漫值，解锁七夕神秘大奖">
+              </div>
+            </div>
+          </section>
+
+          <section class="section" id="rescue-settings">
+            <div class="section-head">
+              <h2>救援金档位配置</h2>
+              <button class="btn soft" id="add-tier" type="button">添加档位</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>档位</th><th class="required">名称</th><th class="required">亏损</th><th class="required">救援金额</th><th>操作</th></tr></thead>
+                <tbody id="rescue-tiers"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="section qixi-only">
+            <div class="section-head">
+              <h2>皮肤选择配置</h2>
+              <span class="note">选择活动前端使用的主题皮肤</span>
+            </div>
+            <div class="form-grid">
+              <div class="field">
+                <label class="required" for="skin-select">皮肤选择</label>
+                <select id="skin-select">
+                  <option>夏日神秘大奖</option>
+                  <option selected>七夕神秘大奖</option>
+                  <option>中秋活动</option>
+                  <option>双十一活动</option>
+                </select>
+              </div>
+            </div>
+          </section>
+
+          <section class="section qixi-only">
+            <div class="section-head">
+              <h2>金额计算公式设置</h2>
+              <span class="note">用于普通消费返现的领取金额计算</span>
+            </div>
+            <div class="field">
+              <label class="required" for="cashback-formula">计算公式</label>
+              <select id="cashback-formula" name="cashback-formula">
+                <option value="base" selected>领取金额 = 基础返现金额</option>
+                <option value="charm">领取金额 = 基础返现金额 ×（1 + 魅力值 ÷ 100）</option>
+              </select>
+            </div>
+          </section>
+
+          <section class="section qixi-only">
+            <div class="section-head">
+              <h2>浪漫值签到体系</h2>
+              <button class="btn soft" type="button">新增天数</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>天数</th>
+                    <th class="num">浪漫值</th>
+                    <th>操作</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td><input class="table-input" value="Day1"></td><td><input class="table-input num" value="10%"></td><td><button class="btn danger delete-row" type="button">删除</button></td></tr>
+                  <tr><td><input class="table-input" value="Day2"></td><td><input class="table-input num" value="20%"></td><td><button class="btn danger delete-row" type="button">删除</button></td></tr>
+                  <tr><td><input class="table-input" value="Day3"></td><td><input class="table-input num" value="30%"></td><td><button class="btn danger delete-row" type="button">删除</button></td></tr>
+                  <tr><td><input class="table-input" value="Day4"></td><td><input class="table-input num" value="50%"></td><td><button class="btn danger delete-row" type="button">删除</button></td></tr>
+                  <tr><td><input class="table-input" value="Day5"></td><td><input class="table-input num" value="75%"></td><td><button class="btn danger delete-row" type="button">删除</button></td></tr>
+                  <tr><td><input class="table-input" value="Day6"></td><td><input class="table-input num" value="90%"></td><td><button class="btn danger delete-row" type="button">删除</button></td></tr>
+                  <tr><td><input class="table-input" value="Day7"></td><td><input class="table-input num" value="100%"></td><td><button class="btn danger delete-row" type="button">删除</button></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="section qixi-only">
+            <div class="section-head">
+              <h2>充值加速配置</h2>
+              <span class="note">选填，配置后充值可额外增加浪漫值</span>
+            </div>
+            <div class="form-grid">
+              <div class="field">
+                <label for="recharge-method">充值方式</label>
+                <select id="recharge-method">
+                  <option selected>任意充值</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="recharge-amount">充值金额</label>
+                <input id="recharge-amount" value="不限制">
+              </div>
+              <div class="field">
+                <label for="boost-value">加速值配置</label>
+                <div class="inline">
+                  <input id="boost-value" type="number" min="0" max="100" step="1" value="15">
+                  <span class="note">%</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="section qixi-only">
+            <div class="section-head">
+              <h2>借呗加速配置</h2>
+              <span class="note">选填，配置后完成借呗可额外增加浪漫值</span>
+            </div>
+            <div class="form-grid">
+              <div class="field long-label">
+                <label for="loan-boost-value">完成借呗加速值配置</label>
+                <div class="inline">
+                  <input id="loan-boost-value" type="number" min="0" max="100" step="1" value="15">
+                  <span class="note">%</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="section qixi-only">
+            <div class="section-head">
+              <h2>开奖设置</h2>
+              <span class="note">配置开奖日期与时间</span>
+            </div>
+            <div class="form-grid">
+              <div class="field">
+                <label class="required" for="draw-date">开奖日</label>
+                <input id="draw-date" value="2026-08-20">
+              </div>
+              <div class="field">
+                <label class="required" for="draw-time">开奖时间</label>
+                <input id="draw-time" value="00:00:00">
+              </div>
+            </div>
+          </section>
+
+          <section class="section">
+            <div class="section-head">
+              <h2>其他设置</h2>
+              <span class="note">归属、时间、通知与备注</span>
+            </div>
+            <div class="form-grid">
+              <div class="field">
+                <label class="required" for="belong">归属</label>
+                <select id="belong">
+                  <option selected>全站</option>
+                  <option>指定站点</option>
+                  <option>指定代理线</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="tag">标签</label>
+                <select id="tag">
+                  <option selected>七夕活动</option>
+                  <option>签到</option>
+                  <option>充值转化</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="message-template">站内信模板</label>
+                <select id="message-template">
+                  <option selected>七夕活动通知</option>
+                  <option>七夕开奖提醒</option>
+                  <option>七夕奖励领取提醒</option>
+                </select>
+              </div>
+              <div class="field">
+                <label class="required" for="send-start-time">开始发送时间</label>
+                <input id="send-start-time" value="2026-08-14 00:00:00">
+              </div>
+              <div class="field">
+                <label class="required" for="hour-count">每小时发送次数</label>
+                <div class="inline">
+                  <input id="hour-count" type="number" min="0" max="999999" step="1" value="0">
+                  <span class="note">纯数字，整数 0~999999</span>
+                </div>
+              </div>
+              <div class="field">
+                <label class="required">前端展示</label>
+                <div class="switches">
+                  <label><input type="radio" name="show" checked>展示</label>
+                  <label><input type="radio" name="show">不展示</label>
+                </div>
+              </div>
+              <div class="field">
+                <label class="required" for="start-time">开始时间</label>
+                <input id="start-time" value="2026-08-14 00:00:00">
+              </div>
+              <div class="field">
+                <label class="required" for="end-time">结束时间</label>
+                <input id="end-time" value="2026-08-20 23:59:59">
+              </div>
+              <div class="field full">
+                <label for="remark">备注</label>
+                <textarea id="remark">七夕主题活动，连续签到积累浪漫值；充值任意金额可每日额外增加+15%浪漫值；开奖前隐藏真实奖励金额。</textarea>
+              </div>
+            </div>
+          </section>
+
+          <div class="actions">
+            <button class="btn" type="button">取消</button>
+            <span id="save-status" role="status"></span><button class="btn primary" id="save-activity" type="button">确定</button>
+          </div>
+        </div>
+
+      </div>
+      </div>
+    </main>
+  </div>
+
+
+  <dialog id="data-dialog" aria-labelledby="data-title">
+    <div class="dialog-head"><h2 id="data-title">活动数据 · 救援金</h2><button class="close-dialog" data-close="data-dialog" aria-label="关闭活动数据">×</button></div>
+    <div class="tabs" role="tablist"><button role="tab" id="users-tab" class="active" aria-selected="true">救援金用户</button><button role="tab" id="requests-tab" aria-selected="false">救援金申请</button></div>
+    <div class="filter-bar"><label>应用编码 <input id="data-app" placeholder="请输入应用编码"></label><label>会员账号 <input id="data-account" placeholder="请输入会员账号"></label><label id="audit-filter-label" hidden>审核状态 <select id="data-audit"><option value="">全部</option><option>待审核</option><option>审核通过</option><option>审核失败</option></select></label><label>派送状态 <select id="data-dispatch"><option value="">全部</option><option>未派送</option><option>已派送</option></select></label><button class="btn primary" id="data-search">搜索</button><button class="btn" id="data-reset">清除</button></div>
+    <div class="data-tools"><button class="btn primary" id="import-users">数据导入</button><button class="btn" id="download-template">下载导入模板</button><button class="btn soft" id="export-data">数据导出</button><button class="btn" id="simulate-apply" hidden>模拟用户申请</button><span class="note">导出勾选记录；未勾选时导出当前筛选结果</span><input type="file" id="import-file" accept=".csv" hidden></div>
+    <p class="note" style="margin:0 20px 14px">名单内：按亏损匹配档位，符合则自动发放；不符合则不可领取。名单外：进入待审核，审核通过后发放。</p>
+    <div class="feedback" id="data-feedback" role="status"></div>
+    <div class="data-table"><table><thead id="data-head"></thead><tbody id="data-body"></tbody></table></div>
+    <div class="dialog-foot"><span id="data-count" style="margin-right:auto"></span><span class="note">原型演示数据</span><button class="btn" data-close="data-dialog">关闭</button></div>
+  </dialog>
+  <dialog id="record-dialog" aria-labelledby="record-title"><div class="dialog-head"><h2 id="record-title"></h2><button class="close-dialog" data-close="record-dialog" aria-label="关闭记录">×</button></div><div id="record-content" class="record-body"></div><div class="dialog-foot" id="record-actions"></div></dialog>
+  <script>
+    const activityType = document.getElementById('activity-type');
+    const tiers = document.getElementById('rescue-tiers');
+    let tierId = 0;
+    function renumberTiers() {
+      [...tiers.children].forEach((card, index) => {
+        card.querySelector('.tier-number').textContent = `档位 ${index + 1}`;
+        const remove = card.querySelector('.remove-tier');
+        remove.disabled = tiers.children.length === 1;
+        remove.title = remove.disabled ? '至少保留一个档位' : '删除此档位';
+      });
+    }
+    function addTier() {
+      const id = ++tierId;
+      const card = document.createElement('tr');
+      card.className = 'tier-row';
+      card.innerHTML = `<td class="tier-number"></td>
+        <td><input id="tier-name-${id}" aria-label="档位名称" name="tier-name" required placeholder="请输入名称"></td>
+        <td><input id="tier-loss-${id}" aria-label="亏损" name="tier-loss" type="number" min="0" step="0.01" required placeholder="请输入亏损金额"></td>
+        <td><input id="tier-amount-${id}" aria-label="救援金额" name="tier-amount" type="number" min="0" step="0.01" required placeholder="请输入救援金额"></td>
+        <td><button type="button" class="btn danger remove-tier">删除</button></td>`;
+      tiers.append(card);
+      renumberTiers();
+      document.getElementById('save-status').textContent = '';
+      return card;
+    }
+    const initialValues = new Map(['activity-id', 'title', 'desc', 'remark'].map(id => [id, document.getElementById(id).value]));
+    const rescueValues = { 'activity-id': 'RESCUE202611', title: '救援金', desc: '按配置的亏损档位发放救援金', remark: '' };
+    function updateActivity() {
+      const rescue = activityType.value === '救援金';
+      document.querySelectorAll('.qixi-only').forEach(section => section.hidden = rescue);
+      document.getElementById('rescue-settings').hidden = !rescue;
+      document.querySelector('h1').textContent = `添加活动 - ${activityType.value}`;
+      document.querySelector('.summary').innerHTML = `<span class="pill">活动类型：${activityType.value}</span>`;
+      document.querySelector('.section-head .note').textContent = '配置活动基本信息';
+      for (const [id, value] of initialValues) document.getElementById(id).value = rescue ? rescueValues[id] : value;
+      document.getElementById('save-status').textContent = '';
+    }
+    activityType.addEventListener('change', updateActivity);
+    document.getElementById('add-tier').addEventListener('click', () => addTier().querySelector('input').focus());
+    document.addEventListener('click', event => {
+      const remove = event.target.closest('.remove-tier');
+      if (remove && tiers.children.length > 1) { remove.closest('.tier-row').remove(); renumberTiers(); }
+      const button = event.target.closest('.delete-row');
+      if (button) button.closest('tr')?.remove();
+    });
+    document.getElementById('save-activity').addEventListener('click', () => {
+      if (activityType.value === '救援金') {
+        for (const input of tiers.querySelectorAll('input')) {
+          if (!input.reportValidity()) return;
+        }
+      }
+      document.getElementById('save-status').textContent = '配置校验通过（原型演示）';
+    });
+    addTier();
+    updateActivity();
+
+    const listView = document.getElementById('activity-list');
+    const configView = document.getElementById('activity-config');
+    function showView(config) {
+      listView.hidden = config; configView.hidden = !config;
+      document.getElementById('nav-list').classList.toggle('active', !config);
+      document.getElementById('nav-config').classList.toggle('active', config);
+    }
+    document.getElementById('nav-list').onclick = () => showView(false);
+    document.getElementById('nav-config').onclick = document.getElementById('new-activity').onclick = () => showView(true);
+    const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const activities = [
+      {id:'ACT00000277', title:'救援金活动', desc:'亏损救援金领取', type:'救援金'},
+      {id:'ACT00000275', title:'七夕活动-新新', desc:'七夕活动', type:'七夕银河宝箱'}
+    ];
+    function renderActivities() {
+      const title = document.getElementById('list-search').value.trim(), type = document.getElementById('list-type').value;
+      document.getElementById('activity-list-body').innerHTML = activities.filter(a => a.title.includes(title) && (!type || a.type === type)).map(a => `<tr><td>${a.id}</td><td>${a.title}</td><td>${a.desc}</td><td>${a.type}</td><td>人蔓直播</td><td>2026-11-13 00:00:00</td><td><button class="btn primary" data-edit="${a.type}">编辑</button> ${a.type === '救援金' ? '<button class="btn primary" id="open-data">活动数据</button>' : ''}</td></tr>`).join('') || '<tr><td colspan="7">暂无匹配活动</td></tr>';
+    }
+    document.getElementById('list-find').onclick = renderActivities;
+    document.getElementById('list-reset').onclick = () => { document.getElementById('list-search').value=''; document.getElementById('list-type').value=''; renderActivities(); };
+    const base = {loss:'', amount:'', rule:'', created:'2026-11-13 01:09:50', sent:'', dispatch:'未派送', audit:'待审核', reason:'', reviewed:'', version:2};
+    let users = ['1082358547','1530488764','1167665198','1741363970','1496747348','486074774','415142852'].map((account,i) => ({...base,id:1433446-i,app:['sejie','yaoji','sejie','sejie','lvcha'][i%5], account,loss:'0',amount:'0'}));
+    let requests = ['1406292881','18128048338','1050928821','363040799','1055141046','1722531038'].map((account,i) => ({...base,id:1433452-i,app:['yaoji','lvcha','sejie'][i%3],account,audit:i?'审核失败':'待审核',reason:i>3?'不符合救援活动，昨日亏损小于200':'',created:`2026-11-13 ${['15:01:13','13:41:08','11:49:50','11:16:22','02:24:57','01:58:41'][i]}`,reviewed:i?'2026-11-13 13:39:25':''}));
+    let activeTab='users', selected = new Set(), currentRecord=null;
+    const dataDialog=document.getElementById('data-dialog'), recordDialog=document.getElementById('record-dialog');
+    const userCols=[['id','ID'],['app','应用编码'],['account','会员账号'],['loss','亏损'],['amount','救援金额'],['rule','救援金规则ID'],['created','创建时间'],['sent','派送时间'],['dispatch','派送状态']];
+    const requestCols=[['id','ID'],['app','应用编码'],['account','会员账号'],['loss','亏损'],['amount','救援金额'],['audit','审核状态'],['dispatch','派送状态'],['reason','审核失败附加消息'],['created','创建时间'],['reviewed','审核时间'],['rule','救援金规则ID'],['sent','派送时间']];
+    function filteredData() {
+      const app=document.getElementById('data-app').value.trim(), account=document.getElementById('data-account').value.trim(), audit=document.getElementById('data-audit').value, dispatch=document.getElementById('data-dispatch').value;
+      return (activeTab==='users'?users:requests).filter(r=>r.app.includes(app)&&r.account.includes(account)&&(!dispatch||r.dispatch===dispatch)&&(activeTab==='users'||!audit||r.audit===audit));
+    }
+    function canReview(record) {
+      return !!record && ['待审核', '审核失败'].includes(record.audit) && record.dispatch !== '已派送';
+    }
+    function renderData() {
+      const columns=activeTab==='users'?userCols:requestCols, rows=filteredData();
+      document.getElementById('data-head').innerHTML='<tr><th><input type="checkbox" id="select-all" aria-label="全选" '+(rows.length&&rows.every(r=>selected.has(r.id))?'checked':'')+'></th>'+columns.map(c=>`<th>${c[1]}</th>`).join('')+'<th>操作</th></tr>';
+      document.getElementById('data-body').innerHTML=rows.map(r=>`<tr><td><input type="checkbox" data-select="${r.id}" aria-label="选择 ${r.account}" ${selected.has(r.id)?'checked':''}></td>${columns.map(([key])=>`<td class="${key==='audit'?(r.audit==='审核通过'?'status-passed':r.audit==='审核失败'?'status-failed':''):''}">${esc(r[key] === '' ? (['loss','amount','reviewed','rule'].includes(key)?'（未设置）':'') : r[key])}</td>`).join('')}<td><button class="btn" data-detail="${r.id}">查看</button> ${activeTab==='requests'?(canReview(r)?`<button class="btn primary" data-review="${r.id}">审核</button>`:''):`<button class="btn danger" data-delete-user="${r.id}">删除</button>`}</td></tr>`).join('')||`<tr><td colspan="${columns.length+2}">暂无数据</td></tr>`;
+      document.getElementById('data-count').textContent=`共 ${rows.length} 条，已选 ${rows.filter(r=>selected.has(r.id)).length} 条`;
+    }
+    function switchTab(tab) {
+      activeTab=tab;selected.clear();
+      for(const name of ['users','requests']) {const b=document.getElementById(name+'-tab'); b.classList.toggle('active',name===tab);b.setAttribute('aria-selected',String(name===tab));}
+      document.getElementById('audit-filter-label').hidden=tab==='users';
+      document.getElementById('import-users').hidden=document.getElementById('download-template').hidden=tab!=='users';
+      document.getElementById('data-feedback').textContent='';renderData();
+    }
+    document.getElementById('users-tab').onclick=()=>switchTab('users');document.getElementById('requests-tab').onclick=()=>switchTab('requests');
+    document.getElementById('data-search').onclick=()=>{selected.clear();renderData();};
+    document.getElementById('data-reset').onclick=()=>{for(const id of ['data-app','data-account','data-audit','data-dispatch'])document.getElementById(id).value='';selected.clear();renderData();};
+    function showRecord(id, review) {
+      currentRecord=(activeTab==='users'?users:requests).find(r=>r.id===id);
+      const r=currentRecord;document.getElementById('record-title').textContent=r.account;
+      if(review && !canReview(r)) return;
+      if(review) {
+        document.getElementById('record-content').innerHTML=`<div class="field"><label class="required">应用编码</label><input value="${esc(r.app)}" disabled></div><div class="field"><label class="required">会员账号</label><div class="inline"><input value="${esc(r.account)}" readonly><button class="btn soft" id="copy-account">复制</button></div></div><div class="field"><label for="review-amount">救援金额</label><input id="review-amount" type="number" min="0" step="0.01" value="${esc(r.amount)}"></div><div class="field"><label for="review-profit">盈亏金额（负数）</label><input id="review-profit" type="number" max="0" step="0.01" value="${r.loss===''?'':-Math.abs(Number(r.loss))}"></div><div class="field"><label for="review-status">审核状态</label><select id="review-status">${['待审核','审核通过','审核失败'].map(v=>`<option ${v===r.audit?'selected':''}>${v}</option>`).join('')}</select></div><div class="field"><label for="review-reason">审核失败附加消息</label><input id="review-reason" value="${esc(r.reason)}"></div><div id="review-error" role="alert" class="status-failed"></div>`;
+        document.getElementById('record-actions').innerHTML='<button class="btn" data-close="record-dialog">取消</button><button class="btn primary" id="submit-review">审核</button>';
+      } else {
+        const cols=[['id','ID'],['app','应用编码'],['account','会员账号'],['loss','亏损'],['amount','救援金额'],...(activeTab==='requests'?[['audit','审核状态'],['reason','审核失败附加消息']]:[]),['created','创建时间'],['reviewed','审核时间'],['rule','救援金规则ID'],['version','版本(乐观锁)'],['dispatch','派送状态'],['sent','派送时间']];
+        document.getElementById('record-content').innerHTML='<table>'+cols.map(([key,label])=>`<tr><td>${label}</td><td>${esc(r[key]===''?'（未设置）':r[key])}</td></tr>`).join('')+'</table>';
+        document.getElementById('record-actions').innerHTML='<button class="btn" data-close="record-dialog">关闭</button><button class="btn primary" data-close="record-dialog">确定</button>';
+      }recordDialog.showModal();
+    }
+    function downloadCSV(filename, columns, rows) {
+      const cell=v=>'"'+String(v??'').replace(/^[=+@-]/,"'"+'$&').replace(/"/g,'""')+'"';
+      const content='\ufeff'+[columns.map(c=>cell(c[1])).join(','),...rows.map(r=>columns.map(c=>cell(r[c[0]])).join(','))].join('\r\n');
+      const url=URL.createObjectURL(new Blob([content],{type:'text/csv;charset=utf-8;'}));const a=document.createElement('a');a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+    }
+    document.getElementById('export-data').onclick=()=>{const rows=filteredData().filter(r=>!selected.size||selected.has(r.id));downloadCSV((activeTab==='users'?'救援金用户':'救援金申请')+'.csv',activeTab==='users'?userCols:requestCols,rows);document.getElementById('data-feedback').textContent=`已导出 ${rows.length} 条记录`;};
+    const importCols=[['app','应用编码'],['account','会员账号'],['loss','亏损'],['amount','救援金额'],['rule','救援金规则ID']];
+    document.getElementById('download-template').onclick=()=>downloadCSV('救援金用户导入模板.csv',importCols,[{app:'sejie',account:'123456789',loss:200,amount:20,rule:1}]);
+    document.getElementById('import-users').onclick=()=>document.getElementById('import-file').click();
+    function parseCSV(text) {
+      const rows=[];let row=[],cell='',quoted=false;
+      for(let i=0;i<text.length;i++){const c=text[i];if(c==='"'){if(quoted&&text[i+1]==='"'){cell+='"';i++;}else quoted=!quoted;}else if(c===','&&!quoted){row.push(cell);cell='';}else if((c==='\n'||c==='\r')&&!quoted){if(c==='\r'&&text[i+1]==='\n')i++;row.push(cell);if(row.some(v=>v.trim()))rows.push(row);row=[];cell='';}else cell+=c;}
+      if(quoted)throw Error('CSV 引号未闭合');row.push(cell);if(row.some(v=>v.trim()))rows.push(row);return rows;
+    }
+    document.getElementById('import-file').onchange=async event=>{
+      const file=event.target.files[0];if(!file)return;
+      try{const rows=parseCSV((await file.text()).replace(/^\ufeff/,''));const header=rows.shift()||[];
+        const indexes=importCols.map(c=>header.indexOf(c[1]));if(indexes.some(i=>i<0))throw Error('表头不完整，请使用导入模板（CSV UTF-8）');if(!rows.length)throw Error('文件没有数据');
+        const known=new Set(users.map(r=>r.app+'|'+r.account));let next=Math.max(...users.map(r=>r.id),...requests.map(r=>r.id))+1;
+        const additions=rows.map((row,i)=>{const r={...base,id:next++};importCols.forEach((c,j)=>r[c[0]]=(row[indexes[j]]||'').trim());if(!r.app||!r.account||!r.loss||!r.amount||!Number.isFinite(Number(r.loss))||!Number.isFinite(Number(r.amount))||Number(r.loss)<0||Number(r.amount)<0)throw Error(`第 ${i+2} 行：应用编码、账号及非负亏损/救援金额必填`);const key=r.app+'|'+r.account;if(known.has(key))throw Error(`第 ${i+2} 行：应用编码与会员账号重复`);known.add(key);return r;});
+        users.push(...additions);selected.clear();renderData();document.getElementById('data-feedback').textContent=`成功导入 ${additions.length} 条记录（仅本次原型会话）`;
+      }catch(error){document.getElementById('data-feedback').textContent='导入失败：'+error.message;}event.target.value='';
+    };
+    document.addEventListener('change',event=>{if(event.target.id==='select-all'){for(const r of filteredData())event.target.checked?selected.add(r.id):selected.delete(r.id);renderData();}if(event.target.dataset.select){const id=Number(event.target.dataset.select);event.target.checked?selected.add(id):selected.delete(id);renderData();}});
+    document.addEventListener('click',async event=>{
+      const b=event.target.closest('button');if(!b)return;
+      if(b.dataset.close)document.getElementById(b.dataset.close).close();
+      if(b.id==='open-data'){switchTab('users');dataDialog.showModal();}
+      if(b.dataset.edit){activityType.value=b.dataset.edit==='救援金'?'救援金':'8月七夕银河宝箱';updateActivity();showView(true);}
+      if(b.dataset.detail)showRecord(Number(b.dataset.detail),false);
+      if(b.dataset.review)showRecord(Number(b.dataset.review),true);
+      if(b.dataset.deleteUser){const id=Number(b.dataset.deleteUser);users=users.filter(r=>r.id!==id);selected.delete(id);renderData();document.getElementById('data-feedback').textContent='已删除该演示记录';}
+      if(b.id==='copy-account'){try{await navigator.clipboard.writeText(currentRecord.account);b.textContent='已复制';}catch{b.textContent='请选中账号复制';}}
+      if(b.id==='submit-review'){
+        if(!canReview(currentRecord)) return;
+        const status=document.getElementById('review-status').value, amount=document.getElementById('review-amount'),profit=document.getElementById('review-profit'),reason=document.getElementById('review-reason').value.trim();
+        if(status==='待审核'){document.getElementById('review-error').textContent='请选择审核通过或审核失败';return;}
+        if(!amount.reportValidity()||!profit.reportValidity())return;
+        if(status==='审核通过'&&(amount.value===''||Number(amount.value)<=0||profit.value==='')){document.getElementById('review-error').textContent='审核通过时请填写大于 0 的救援金额和盈亏金额';return;}
+        if(status==='审核失败'&&!reason){document.getElementById('review-error').textContent='请填写审核失败附加消息';return;}
+        Object.assign(currentRecord,{amount:amount.value,loss:profit.value===''?'':String(Math.abs(Number(profit.value))),audit:status,reason:status==='审核失败'?reason:'',reviewed:new Date().toLocaleString('sv-SE',{timeZone:'Asia/Shanghai'}),version:currentRecord.version+1});
+        currentRecord.dispatch=status==='审核通过'?'已派送':'未派送';
+        currentRecord.sent=status==='审核通过'?currentRecord.reviewed:'';
+        recordDialog.close();renderData();document.getElementById('data-feedback').textContent=`会员 ${currentRecord.account} 已${status}（原型演示）`;
+      }
+    });
+
+    // Listed members use the imported loss; the greatest satisfied loss threshold wins.
+    function matchRescueTier(loss, configured) {
+      return configured.filter(t => Number.isFinite(t.loss) && Number.isFinite(t.amount) && t.loss >= 0 && t.amount > 0 && loss >= t.loss).sort((a,b)=>b.loss-a.loss)[0] || null;
+    }
+    function configuredTiers() {
+      return [...tiers.children].map((row,i)=>({id:i+1,name:row.querySelector('[name="tier-name"]').value.trim(),lossText:row.querySelector('[name="tier-loss"]').value,amountText:row.querySelector('[name="tier-amount"]').value})).map(t=>({...t,loss:t.lossText===''?NaN:Number(t.lossText),amount:t.amountText===''?NaN:Number(t.amountText)}));
+    }
+    function applyPreview() {
+      const app=document.getElementById('apply-app').value.trim(), account=document.getElementById('apply-account').value.trim();
+      const member=users.find(r=>r.app===app&&r.account===account);
+      document.getElementById('apply-loss').value=member?member.loss:'';
+      document.getElementById('apply-hint').textContent=member?'已在导入名单：按名单亏损匹配已配置档位，符合后自动发放。':'不在导入名单：提交后进入待审核。';
+    }
+    document.getElementById('simulate-apply').onclick=()=>{
+      currentRecord=null;document.getElementById('record-title').textContent='模拟用户申请救援金';
+      document.getElementById('record-content').innerHTML=`<div class="field"><label for="apply-app">应用编码</label><input id="apply-app" value="sejie" required></div><div class="field"><label for="apply-account">会员账号</label><input id="apply-account" required placeholder="输入用户账号"></div><div class="field"><label for="apply-loss">名单亏损金额</label><input id="apply-loss" readonly placeholder="由系统读取导入名单"></div><p id="apply-hint" class="note"></p><p class="note">按亏损 ≥ 档位门槛匹配，多个档位取最高门槛对应金额。请先在活动配置中填写档位。</p><div id="apply-result" role="status"></div>`;
+      document.getElementById('record-actions').innerHTML='<button class="btn" data-close="record-dialog">关闭</button><button class="btn primary" id="submit-apply">提交申请</button>';
+      document.getElementById('apply-app').oninput=applyPreview;document.getElementById('apply-account').oninput=applyPreview;applyPreview();recordDialog.showModal();
+    };
+    document.addEventListener('click',event=>{
+      if(event.target.id!=='submit-apply')return;
+      const appInput=document.getElementById('apply-app'), accountInput=document.getElementById('apply-account'), result=document.getElementById('apply-result');
+      if(!appInput.reportValidity()||!accountInput.reportValidity())return;
+      const app=appInput.value.trim(),account=accountInput.value.trim();
+      if(!app||!account){result.textContent='请填写应用编码和会员账号';return;}
+      const member=users.find(r=>r.app===app&&r.account===account);
+      const existing=requests.find(r=>r.app===app&&r.account===account);
+      if(existing?.audit==='审核失败'){result.textContent='审核失败';return;}
+      if(member?.dispatch==='已派送'||existing?.dispatch==='已派送'){result.textContent='已领取救援金，请勿重复申请';return;}
+      if(existing?.audit==='待审核'){result.textContent='申请已提交，请等待审核';return;}
+      if(existing){result.textContent='已有申请记录，请查看原申请处理结果';return;}
+      if(member){
+        const configured=configuredTiers();
+        if(configured.some(t=>!t.name||!Number.isFinite(t.loss)||t.loss<0||!Number.isFinite(t.amount)||t.amount<=0)){result.textContent='活动档位配置未完成，请先配置有效档位';return;}
+        const loss=Number(member.loss),matched=matchRescueTier(loss,configured);
+        if(!matched||member.loss===''||!Number.isFinite(loss)){result.textContent='亏损金额不够，不可领取';return;}
+        Object.assign(member,{amount:String(matched.amount),rule:String(matched.id),dispatch:'已派送',sent:new Date().toLocaleString('sv-SE',{timeZone:'Asia/Shanghai'})});
+        result.textContent=`领取成功，已自动发放彩金 ${matched.amount} 元（${matched.name}），无需审核`;
+      }else{
+        requests.unshift({...base,id:Math.max(...users.map(r=>r.id),...requests.map(r=>r.id))+1,app,account,created:new Date().toLocaleString('sv-SE',{timeZone:'Asia/Shanghai'}),audit:'待审核'});
+        result.textContent='申请已提交，状态：待审核，等待后台审核后发放';
+      }
+      renderData();
+    });
+
+    renderActivities();
+
+  </script>
+</body>
+</html>
