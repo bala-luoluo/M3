@@ -24,7 +24,7 @@ window.openSignPublish=function({getData,collection,listTitle,save,esc,modal,clo
       try{save()}catch{Object.keys(current).forEach(key=>delete current[key]);Object.assign(current,previous);$('publishError').textContent='保存失败，原应用未更新，请重试';return}
       stop();close();onCreated();toast(listTitle+'应用已更新（本地演示）');return;
     }
-const id=collection+'_'+crypto.randomUUID(),created=time();const app={id,platform:'ios',name:file.name.replace(/\.ipa$/i,''),project:'app_'+id.replace(/[^a-z0-9_]/gi,'_').toLowerCase(),merchant:'',source:file.name,sourceMode:'file',size:(file.size/1024**2).toFixed(2),version:'',bundleId:'',enabled:false,packageStatus:'停止',task:'未加固',status:'停止',iosUsage:0,androidDownloads:0,installMethod:fields.installMethod,versions:[],created,updated:created,tfSettings:{signMode:fields.signMode,crashHelper:fields.crashHelper,helperUrl:fields.helperUrl||'',language:fields.language},note:'本地演示发布，未上传或解析IPA'};
+const id=collection+'_'+crypto.randomUUID(),created=time();const app={id,platform:'ios',name:file.name.replace(/\.ipa$/i,''),project:'app_'+id.replace(/[^a-z0-9_]/gi,'_').toLowerCase(),merchant:'',source:file.name,sourceMode:'file',size:(file.size/1024**2).toFixed(2),version:'',bundleId:'',enabled:true,packageStatus:'已启用',task:'未加固',status:'已启用',iosUsage:0,androidDownloads:0,installMethod:fields.installMethod,versions:[],created,updated:created,tfSettings:{signMode:fields.signMode,crashHelper:fields.crashHelper,helperUrl:fields.helperUrl||'',language:fields.language},note:'本地演示发布，未上传或解析IPA'};
     data[collection].unshift(app);try{save()}catch{data[collection].splice(data[collection].indexOf(app),1);$('publishError').textContent='保存失败，请重试';return}stop();close();onCreated();toast(listTitle+'应用已创建（本地演示）');
    };
   }
