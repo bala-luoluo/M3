@@ -14,11 +14,11 @@
 .tf-app{display:flex;align-items:center;gap:10px;min-width:180px}.tf-icon{width:48px;height:48px;object-fit:cover;border-radius:9px;flex-shrink:0}.tf-icon-placeholder{display:grid;place-items:center;background:#edf2fc;color:#6b7c9e;font-size:12px}.tf-address{display:flex;gap:6px;margin:7px 0;white-space:nowrap}.tf-address>span:first-child{color:#606266}.tf-url{display:block;max-width:280px;overflow:hidden;text-overflow:ellipsis;color:#409eff}.tf-bundle{margin-top:14px;max-width:200px;overflow-wrap:anywhere}.tf-remark{min-width:100px;max-width:200px;overflow-wrap:anywhere}.tf-install-help{color:#606266;font-size:13px;line-height:1.8;margin-bottom:20px}.project-dialog textarea{box-sizing:border-box;width:100%;padding:10px;border:1px solid #dcdfe6;border-radius:6px;font:inherit}#pmCodeSection[hidden]{display:none}
 
 /* Fixed signing columns keep long remarks inside their cell. */
-.pm-table.tf-table{table-layout:fixed;min-width:1710px;width:100%}
+.pm-table.tf-table{table-layout:fixed;min-width:1770px;width:100%}
 .pm-table.tf-table th,.pm-table.tf-table td{overflow:hidden}
 .pm-table.tf-table td.tf-remark{width:220px;min-width:220px;max-width:220px;white-space:normal;overflow-wrap:anywhere;word-break:break-word;line-height:1.7}
 .pm-table.tf-table td.tf-updated{width:190px;min-width:190px;white-space:nowrap}
-.pm-table.tf-table th.pm-sticky,.pm-table.tf-table td.pm-sticky{width:150px;min-width:150px}
+.pm-table.tf-table th.pm-sticky,.pm-table.tf-table td.pm-sticky{width:210px;min-width:210px}
 .pm-table.tf-table .pm-row-actions{gap:8px;flex-wrap:wrap;min-width:0}
 
 #modal.sign-offline-dialog{width:416px;max-width:94vw;border-radius:2px}.sign-offline-dialog .modal-head{border:0;padding:28px 30px 0}.sign-offline-dialog .modal-head h2{font-weight:600;font-size:16px}.sign-offline-dialog #modalBody{padding:0 30px 24px}.sign-offline-message{display:flex;align-items:center;gap:16px}.sign-offline-message>span{font-size:22px;color:#e6a23c}.sign-offline-message p{margin:14px 0 24px}.sign-offline-dialog .pm-dialog-actions{border:0;margin:0;padding:0;justify-content:flex-end}
