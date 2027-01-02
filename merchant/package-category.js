@@ -1,0 +1,2 @@
+/* Shared business classification; static demo only. */
+(()=>{const names={chess:'棋牌包',live:'直播包'};const valid=v=>Object.hasOwn(names,v);window.PackageCategory={valid,label:v=>names[v]||'待分类',assert(v){if(!valid(v))throw Error('请选择棋牌包或直播包');return v},canPurchase(app,plan){return valid(app?.packageCategory)&&valid(plan?.packageCategory)&&app.packageCategory===plan.packageCategory&&plan.status==='启用'}}})();
